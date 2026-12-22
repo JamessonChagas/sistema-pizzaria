@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema da Pizzaria</title>
+<style>
+:root{--vermelho:#c62828;--vermelho2:#a51f1f;--fundo:#f6f3ef;--card:#fff;--texto:#26221f;--cinza:#7a726a;--verde:#2e7d32;--amarelo:#ef8f00;--azul:#1565c0;--borda:#e5ddd3}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);overflow-x:hidden}
+header{background:var(--vermelho);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header h1{font-size:clamp(18px,4.5vw,22px);line-height:1.15} header .loja{opacity:.9;font-size:13px;overflow-wrap:anywhere}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:0;padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600;white-space:nowrap}
+nav button.ativo{background:#fff;color:var(--vermelho2)}
+main{width:min(1280px,100%);margin:0 auto;padding:clamp(10px,2.5vw,16px)}
+.aba{display:none}.aba.ativa{display:block}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:clamp(12px,3vw,16px);margin-bottom:14px;min-width:0}
+h2{font-size:clamp(17px,4vw,19px);margin-bottom:12px}h3{font-size:15px;margin:12px 0 8px;color:var(--vermelho2)}
+input,select,textarea{width:100%;min-width:0;min-height:46px;padding:11px;border:1px solid var(--borda);border-radius:8px;font-size:16px;background:#fff}
+textarea{min-height:0}
+label{font-size:13px;color:var(--cinza);display:block;margin-bottom:4px}
+.grid{display:grid;gap:10px}.grid>*{min-width:0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.btn{background:var(--vermelho);color:#fff;border:0;padding:11px 18px;min-height:46px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--vermelho2)} .btn.sec{background:#efe9e0;color:var(--texto)} .btn.verde{background:var(--verde)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.peq{padding:8px 11px;min-height:40px;font-size:13px;border-radius:7px}
+.busca{margin-bottom:12px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{border:1px solid var(--borda);background:#fff;padding:9px 14px;min-height:42px;border-radius:99px;cursor:pointer;font-weight:600;white-space:nowrap}
+.cats button.ativo{background:var(--vermelho);color:#fff;border-color:var(--vermelho)}
+.itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px}
+.item{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:12px;cursor:pointer;text-align:left;min-width:0;overflow-wrap:anywhere}
+.item:hover{border-color:var(--vermelho)} .item b{display:block;font-size:15px}
+.item small{color:var(--cinza);display:block;margin:4px 0;min-height:28px}
+.item .preco{color:var(--verde);font-weight:800}
+.layout-pedido{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.layout-pedido>*{min-width:0}
+.carrinho{position:sticky;top:76px}
+.linha-cart{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--borda);font-size:14px;overflow-wrap:anywhere}
+.linha-cart .qtd{display:flex;align-items:center;gap:6px;flex:none}
+.linha-cart button{width:36px;height:36px;border-radius:6px;border:1px solid var(--borda);background:#fff;cursor:pointer;font-weight:800;font-size:16px}
+.total{font-size:clamp(20px,5vw,24px);font-weight:800;text-align:right;margin:10px 0}
+.pedido{background:#fff;border:1px solid var(--borda);border-left:6px solid var(--amarelo);border-radius:10px;padding:14px;margin-bottom:10px}
+.pedido.preparando{border-left-color:var(--azul)} .pedido.saiu_entrega{border-left-color:#6a1b9a}
+.pedido.entregue{border-left-color:var(--verde);opacity:.75} .pedido.cancelado{border-left-color:#999;opacity:.55}
+.pedido .topo{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#f3e5d8}
+.pedido ul{margin:8px 0 8px 18px;font-size:14px}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--borda);text-align:left;overflow-wrap:anywhere}
+th{color:var(--cinza);font-size:12px;text-transform:uppercase}
+.num{text-align:right;white-space:nowrap}
+.modal-fundo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:12px}
+.modal-fundo.aberto{display:flex}
+.modal{background:#fff;border-radius:14px;padding:clamp(14px,4vw,20px);max-width:520px;width:100%;max-height:92dvh;overflow:auto}
+.opcoes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opcoes button{border:2px solid var(--borda);background:#fff;padding:10px 14px;min-height:46px;border-radius:9px;cursor:pointer;font-weight:700;flex:1 1 auto}
+.opcoes button.sel{border-color:var(--vermelho);background:#fdecec}
+.aviso{background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px;min-width:0}
+.kpi small{color:var(--cinza)} .kpi b{font-size:clamp(20px,5vw,24px);display:block;overflow-wrap:anywhere}
+.pedido{overflow-wrap:anywhere}
+
+/* Tablet e celular: painéis empilham, nada estoura a largura */
+@media(max-width:980px){
+  .layout-pedido{grid-template-columns:minmax(0,1fr)}
+  .carrinho{position:static}
+}
+@media(max-width:760px){
+  header{padding:10px 12px}
+  nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none;padding:9px 12px;font-size:14px}
+  .g3,.g4{grid-template-columns:1fr 1fr}
+  .itens{grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr))}
+  .item small{min-height:0}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  th,td{white-space:nowrap}
+  td:first-child{white-space:normal;min-width:150px}
+  .acoes .btn{flex:1 1 auto}
+}
+@media(max-width:560px){
+  .g2{grid-template-columns:minmax(0,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+  .g4{grid-template-columns:1fr 1fr}
+  #aba-novo .g3{grid-template-columns:1fr 1fr}
+  .pedido .topo{gap:6px}
+  .linha-cart{flex-wrap:wrap}
+}
+@media(max-width:380px){
+  .itens{grid-template-columns:minmax(0,1fr)}
+  .g3,#aba-novo .g3{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .btn{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="tituloLoja">🍕 Pizzaria</h1><div class="loja" id="subLoja"></div></div>
+  <nav>
+    <button data-aba="pedidos" class="ativo">Pedidos</button>
+    <button data-aba="novo">+ Novo Pedido</button>
+    <button data-aba="cardapio">Cardápio</button>
+    <button data-aba="caixa">Caixa</button>
+    <button data-aba="relatorios">Relatórios</button>
+    <button data-aba="config">Configurações</button>
+  </nav>
+</header>
+<main>
+
+<!-- PEDIDOS -->
+<section id="aba-pedidos" class="aba ativa">
+  <div class="card">
+    <div class="grid g3">
+      <div><label>Dia</label><input type="date" id="filtroDia"></div>
+      <div><label>Status</label><select id="filtroStatus">
+        <option value="">Todos</option><option value="recebido">Recebido</option>
+        <option value="preparando">Preparando</option><option value="saiu_entrega">Saiu para entrega</option>
+        <option value="entregue">Entregue</option><option value="cancelado">Cancelado</option></select></div>
+      <div style="align-self:end"><button class="btn sec" onclick="carregarPedidos()">Atualizar</button></div>
+    </div>
+  </div>
+  <div id="listaPedidos"></div>
+</section>
+
+<!-- NOVO PEDIDO -->
+<section id="aba-novo" class="aba">
+ <div class="layout-pedido">
+  <div>
+    <input class="busca" id="buscaItem" placeholder="🔎 Buscar no cardápio (ex.: calabresa, 32, coca)...">
+    <div class="cats" id="catsNovo"></div>
+    <div class="itens" id="itensNovo"></div>
+  </div>
+  <div class="card carrinho">
+    <h2>Novo pedido</h2>
+    <div class="opcoes" id="tipoPedido">
+      <button data-tipo="delivery" class="sel">🛵 Delivery</button>
+      <button data-tipo="balcao">🏪 Balcão</button>
+      <button data-tipo="mesa">🍽️ Mesa</button>
+    </div>
+    <div id="camposDelivery">
+      <div class="grid g2">
+        <div><label>Telefone (busca cliente)</label><input id="cliTelefone" inputmode="tel" placeholder="(85) 9...."></div>
+        <div><label>Nome do cliente</label><input id="cliNome"></div>
+      </div>
+      <div id="clienteAchado" style="font-size:13px;color:var(--verde);margin:4px 0"></div>
+      <label>Endereço (rua, número)</label><input id="cliEndereco">
+      <div class="grid g2">
+        <div><label>Bairro</label><input id="cliBairro"></div>
+        <div><label>Referência</label><input id="cliReferencia"></div>
+      </div>
+    </div>
+    <div id="campoMesa" style="display:none"><label>Número da mesa</label><input id="numMesa"></div>
+    <div id="campoBalcao" style="display:none"><label>Nome (opcional)</label><input id="nomeBalcao"></div>
+    <h3>Itens</h3>
+    <div id="linhasCart"><p style="color:var(--cinza);font-size:14px">Toque nos itens do cardápio para adicionar.</p></div>
+    <div class="grid g3" style="margin-top:10px">
+      <div id="campoTaxa"><label>Taxa de entrega R$</label><input id="taxaEntrega" type="number" step="0.01" min="0" value="0"></div>
+      <div><label>Desconto R$</label><input id="desconto" type="number" step="0.01" min="0" value="0"></div>
+      <div><label>Pagamento</label><select id="pagamento">
+        <option value="dinheiro">Dinheiro</option><option value="pix">Pix</option>
+        <option value="cartao_credito">Cartão de crédito</option><option value="cartao_debito">Cartão de débito</option></select></div>
+    </div>
+    <div id="campoTroco"><label>Troco para R$ (se dinheiro)</label><input id="trocoPara" type="number" step="0.01" min="0" value="0"></div>
+    <label>Observações do pedido</label><textarea id="obsPedido" rows="2"></textarea>
+    <div class="total" id="totalPedido">R$ 0,00</div>
+    <button class="btn verde" id="btnSalvarPedido" style="width:100%" onclick="salvarPedido()">✔ Salvar pedido</button>
+  </div>
+ </div>
+</section>
+
+<!-- CARDAPIO -->
+<section id="aba-cardapio" class="aba">
+  <div class="card">
+    <h2>Cardápio</h2>
+    <div class="acoes">
+      <button class="btn" onclick="abrirProduto()">+ Novo item</button>
+      <button class="btn sec" onclick="novaCategoria()">+ Nova categoria</button>
+      <button class="btn sec" onclick="novaBorda()">+ Nova borda</button>
+    </div>
+    <input class="busca" id="buscaCardapio" placeholder="🔎 Buscar item..." style="margin-top:12px">
+    <div id="tabelaCardapio"></div>
+    <h3>Bordas recheadas</h3><div id="tabelaBordas"></div>
+  </div>
+</section>
+
+<!-- CAIXA -->
+<section id="aba-caixa" class="aba">
+  <div class="card">
+    <h2>Caixa do dia</h2>
+    <div class="grid g3">
+      <div><label>Dia</label><input type="date" id="caixaDia"></div>
+      <div style="align-self:end"><button class="btn sec" onclick="carregarCaixa()">Ver resumo</button></div>
+      <div style="align-self:end"><button class="btn" onclick="fecharCaixa()">Fechar caixa do dia</button></div>
+    </div>
+    <div id="resumoCaixa" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- RELATORIOS -->
+<section id="aba-relatorios" class="aba">
+  <div class="card">
+    <h2>Relatórios de vendas</h2>
+    <div class="grid g3">
+      <div><label>De</label><input type="date" id="relInicio"></div>
+      <div><label>Até</label><input type="date" id="relFim"></div>
+      <div style="align-self:end"><button class="btn" onclick="carregarRelatorio()">Gerar</button></div>
+    </div>
+    <div id="resultadoRelatorio" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section id="aba-config" class="aba">
+  <div class="card">
+    <h2>Configurações da loja</h2>
+    <div class="grid g2">
+      <div><label>Nome da loja</label><input id="cfgNome"></div>
+      <div><label>Telefone</label><input id="cfgTelefone"></div>
+      <div><label>Endereço</label><input id="cfgEndereco"></div>
+      <div><label>Taxa de entrega padrão R$</label><input id="cfgTaxa" type="number" step="0.01" min="0"></div>
+      <div><label>Preço da metade-metade</label><select id="cfgMetade">
+        <option value="maior">Maior preço dos dois sabores</option>
+        <option value="media">Média dos dois sabores</option></select></div>
+    </div>
+    <div class="acoes"><button class="btn" onclick="salvarConfig()">Salvar configurações</button></div>
+  </div>
+  <div class="card">
+    <h2>Backup dos dados</h2>
+    <p style="font-size:14px;color:var(--cinza);margin-bottom:10px">Baixe uma cópia completa do banco de dados (cardápio, clientes e pedidos). Guarde em um pen drive ou na nuvem.</p>
+    <div class="acoes">
+      <a href="/api/backup"><button class="btn verde">⬇ Baixar backup agora</button></a>
+      <button class="btn sec" onclick="backupServidor()">Salvar backup na pasta do sistema</button>
+    </div>
+    <div id="msgBackup" style="margin-top:8px;font-size:14px"></div>
+  </div>
+</section>
+</main>
+
+<!-- MODAL PIZZA -->
+<div class="modal-fundo" id="modalPizza"><div class="modal">
+  <h2 id="pizzaTitulo"></h2><p id="pizzaDesc" style="color:var(--cinza);font-size:14px"></p>
+  <h3>Tamanho</h3><div class="opcoes" id="pizzaTamanhos"></div>
+  <h3>Metade-metade? (2º sabor, opcional)</h3>
+  <select id="pizzaMetade2"><option value="">Não, sabor único</option></select>
+  <h3>Borda recheada (opcional)</h3>
+  <select id="pizzaBorda"><option value="">Sem borda</option></select>
+  <div class="grid g2" style="margin-top:10px">
+    <div><label>Quantidade</label><input id="pizzaQtd" type="number" min="1" value="1"></div>
+    <div><label>Observação</label><input id="pizzaObs" placeholder="ex.: sem cebola"></div>
+  </div>
+  <div class="total" id="pizzaPreco"></div>
+  <div class="acoes">
+    <button class="btn verde" onclick="confirmarPizza()">Adicionar ao pedido</button>
+    <button class="btn sec" onclick="fecharModal('modalPizza')">Cancelar</button>
+  </div>
+</div></div>
+
+<!-- MODAL PRODUTO -->
+<div class="modal-fundo" id="modalProduto"><div class="modal">
+  <h2 id="produtoTitulo">Novo item</h2>
+  <input type="hidden" id="prodId">
+  <label>Categoria</label><select id="prodCategoria"></select>
+  <label>Nome</label><input id="prodNome">
+  <label>Descrição / ingredientes</label><textarea id="prodDesc" rows="2"></textarea>
+  <label>Tipo</label><select id="prodTipo" onchange="alternarTipoProduto()">
+    <option value="item">Item comum (preço único)</option>
+    <option value="pizza">Pizza (preço por tamanho)</option></select>
+  <div id="prodPrecoUnico"><label>Preço R$</label><input id="prodPreco" type="number" step="0.01" min="0"></div>
+  <div id="prodPrecosPizza" style="display:none"></div>
+  <label style="margin-top:8px"><input type="checkbox" id="prodAtivo" checked style="width:auto"> Item ativo no cardápio</label>
+  <div class="acoes">
+    <button class="btn verde" onclick="salvarProduto()">Salvar</button>
+    <button class="btn sec" onclick="fecharModal('modalProduto')">Cancelar</button>
+  </div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const moeda=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+// Data local (não UTC): à noite em Fortaleza o UTC já virou o dia seguinte.
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Escapa texto digitado (cliente, obs, nome de item) antes de ir para a tela/impressão.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const semAcento=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let DADOS=null, carrinho=[], catAtual=null, tipoAtual='delivery', pizzaSel=null, tamSel=null;
+const STATUS_NOME={recebido:'Recebido',preparando:'Preparando',saiu_entrega:'Saiu para entrega',entregue:'Entregue',cancelado:'Cancelado'};
+const PAG_NOME={dinheiro:'Dinheiro',pix:'Pix',cartao_credito:'Cartão de crédito',cartao_debito:'Cartão de débito'};
+const TIPO_NOME={delivery:'🛵 Delivery',balcao:'🏪 Balcão',mesa:'🍽️ Mesa'};
+
+async function api(url,opcoes={}){
+  const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opcoes});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.erro||'Erro na comunicação com o servidor.');
+  return d;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('ativo'));
+  document.querySelectorAll('.aba').forEach(x=>x.classList.remove('ativa'));
+  b.classList.add('ativo'); $('aba-'+b.dataset.aba).classList.add('ativa');
+  if(b.dataset.aba==='pedidos')carregarPedidos();
+  if(b.dataset.aba==='caixa')carregarCaixa();
+  if(b.dataset.aba==='cardapio')renderCardapio();
+});
+function fecharModal(id){$(id).classList.remove('aberto')}
+function abrirModal(id){$(id).classList.add('aberto')}
+
+async function carregarTudo(){
+  DADOS=await api('/api/cardapio?todos=1');
+  $('tituloLoja').textContent='🍕 '+(DADOS.config.nome_loja||'Pizzaria');
+  $('subLoja').textContent=DADOS.config.endereco_loja||'';
+  document.title='Sistema - '+(DADOS.config.nome_loja||'Pizzaria');
+  $('taxaEntrega').value=DADOS.config.taxa_entrega_padrao||0;
+  $('cfgNome').value=DADOS.config.nome_loja||'';$('cfgTelefone').value=DADOS.config.telefone_loja||'';
+  $('cfgEndereco').value=DADOS.config.endereco_loja||'';$('cfgTaxa').value=DADOS.config.taxa_entrega_padrao||0;
+  $('cfgMetade').value=DADOS.config.regra_metade||'maior';
+  renderCatsNovo(); renderItensNovo(); renderCardapio();
+}
+
+/* ---------- Novo pedido ---------- */
+function renderCatsNovo(){
+  const cats=DADOS.categorias;
+  if(catAtual===null&&cats.length)catAtual=cats[0].id;
+  $('catsNovo').innerHTML=cats.map(c=>
+    `<button class="${c.id===catAtual?'ativo':''}" onclick="catAtual=${c.id};renderCatsNovo();renderItensNovo()">${esc(c.nome)}</button>`).join('');
+}
+function precoMin(p){
+  if(p.tipo!=='pizza')return p.preco;
+  const vs=Object.values(p.precos); return vs.length?Math.min(...vs):null;
+}
+function renderItensNovo(){
+  const busca=semAcento($('buscaItem').value.trim());
+  let itens=DADOS.produtos.filter(p=>p.ativo&&(busca? semAcento(p.nome).includes(busca) : p.categoria_id===catAtual));
+  $('itensNovo').innerHTML=itens.length?itens.map(p=>`
+    <button class="item" onclick="tocarItem(${p.id})"><b>${esc(p.nome)}</b>
+    <small>${esc(p.descricao||'')}</small>
+    <span class="preco">${p.tipo==='pizza'?'a partir de ':''}${moeda(precoMin(p))}</span></button>`).join('')
+    :'<p style="color:var(--cinza)">Nenhum item encontrado.</p>';
+}
+$('buscaItem').oninput=renderItensNovo;
+function tocarItem(id){
+  const p=DADOS.produtos.find(x=>x.id===id);
+  if(p.tipo!=='pizza'){carrinho.push({produto_id:id,descricao:p.nome,qtd:1,preco_unit:p.preco,obs:''});renderCarrinho();return;}
+  pizzaSel=p; tamSel=null;
+  $('pizzaTitulo').textContent=p.nome; $('pizzaDesc').textContent=p.descricao||'';
+  $('pizzaQtd').value=1; $('pizzaObs').value='';
+  $('pizzaTamanhos').innerHTML=DADOS.tamanhos.map(t=>{
+    const pr=p.precos[t.id];
+    return pr==null?'':`<button data-tam="${t.id}" onclick="selTamanho(${t.id})">${t.nome}<br>${moeda(pr)}</button>`;
+  }).join('');
+  const grande=DADOS.tamanhos[DADOS.tamanhos.length-1];
+  selTamanho(p.precos[grande.id]!=null?grande.id:+Object.keys(p.precos)[0]);
+  $('pizzaBorda').innerHTML='<option value="">Sem borda</option>'+DADOS.bordas.map(b=>
+    `<option value="${b.id}">${esc(b.nome)} (+${moeda(b.preco)})</option>`).join('');
+  atualizarMetades(); abrirModal('modalPizza');
+}
+function selTamanho(id){
+  tamSel=id;
+  document.querySelectorAll('#pizzaTamanhos button').forEach(b=>b.classList.toggle('sel',+b.dataset.tam===id));
+  atualizarMetades(); precoPizzaModal();
+}
+function atualizarMetades(){
+  const pizzas=DADOS.produtos.filter(p=>p.ativo&&p.tipo==='pizza'&&p.id!==pizzaSel.id&&p.precos[tamSel]!=null);
+  const atual=$('pizzaMetade2').value;
+  $('pizzaMetade2').innerHTML='<option value="">Não, sabor único</option>'+pizzas.map(p=>
+    `<option value="${p.id}">1/2 ${esc(p.nome)} (${moeda(p.precos[tamSel])})</option>`).join('');
+  $('pizzaMetade2').value=atual;
+}
+function precoPizzaModal(){
+  if(!pizzaSel||tamSel==null)return 0;
+  let preco=pizzaSel.precos[tamSel];
+  const m2=$('pizzaMetade2').value;
+  if(m2){const p2=DADOS.produtos.find(x=>x.id===+m2);
+    preco=(DADOS.config.regra_metade==='media')?(preco+p2.precos[tamSel])/2:Math.max(preco,p2.precos[tamSel]);}
+  const b=$('pizzaBorda').value;
+  if(b)preco+=DADOS.bordas.find(x=>x.id===+b).preco;
+  const qtd=Math.max(1,parseInt($('pizzaQtd').value)||1);
+  $('pizzaPreco').textContent=moeda(preco*qtd);
+  return preco;
+}
+['pizzaMetade2','pizzaBorda','pizzaQtd'].forEach(id=>$(id).onchange=precoPizzaModal);
+function confirmarPizza(){
+  const qtd=parseInt($('pizzaQtd').value);
+  if(!qtd||qtd<1)return alert('Quantidade deve ser pelo menos 1.');
+  const tam=DADOS.tamanhos.find(t=>t.id===tamSel);
+  const m2=$('pizzaMetade2').value, b=$('pizzaBorda').value;
+  let desc=m2?`Pizza ${tam.nome} 1/2 ${pizzaSel.nome} + 1/2 ${DADOS.produtos.find(x=>x.id===+m2).nome}`
+            :`Pizza ${tam.nome} - ${pizzaSel.nome}`;
+  if(b)desc+=` | Borda ${DADOS.bordas.find(x=>x.id===+b).nome}`;
+  carrinho.push({produto_id:pizzaSel.id,tamanho_id:tamSel,metade2_id:m2?+m2:null,borda_id:b?+b:null,
+    descricao:desc,qtd,preco_unit:precoPizzaModal(),obs:$('pizzaObs').value.trim()});
+  fecharModal('modalPizza'); renderCarrinho();
+}
+function renderCarrinho(){
+  $('linhasCart').innerHTML=carrinho.length?carrinho.map((it,i)=>`
+    <div class="linha-cart"><div style="flex:1;min-width:0"><b>${esc(it.descricao)}</b>
+      ${it.obs?`<div style="color:var(--cinza)">${esc(it.obs)}</div>`:''}
+      <div>${moeda(it.preco_unit)} un.</div></div>
+      <div class="qtd"><button onclick="mudarQtd(${i},-1)">−</button>${it.qtd}<button onclick="mudarQtd(${i},1)">+</button></div>
+      <b>${moeda(it.preco_unit*it.qtd)}</b></div>`).join('')
+    :'<p style="color:var(--cinza);font-size:14px">Toque nos itens do cardápio para adicionar.</p>';
+  atualizarTotal();
+}
+function mudarQtd(i,d){carrinho[i].qtd+=d; if(carrinho[i].qtd<1)carrinho.splice(i,1); renderCarrinho();}
+function atualizarTotal(){
+  const sub=carrinho.reduce((s,it)=>s+it.preco_unit*it.qtd,0);
+  const taxa=tipoAtual==='delivery'?+$('taxaEntrega').value||0:0;
+  const desc=+$('desconto').value||0;
+  $('totalPedido').textContent=moeda(Math.max(0,sub+taxa-desc));
+}
+['taxaEntrega','desconto'].forEach(id=>$(id).oninput=atualizarTotal);
+document.querySelectorAll('#tipoPedido button').forEach(b=>b.onclick=()=>{
+  tipoAtual=b.dataset.tipo;
+  document.querySelectorAll('#tipoPedido button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('camposDelivery').style.display=tipoAtual==='delivery'?'':'none';
+  $('campoTaxa').style.display=tipoAtual==='delivery'?'':'none';
+  $('campoMesa').style.display=tipoAtual==='mesa'?'':'none';
+  $('campoBalcao').style.display=tipoAtual==='balcao'?'':'none';
+  atualizarTotal();
+});
+$('pagamento').onchange=()=>$('campoTroco').style.display=$('pagamento').value==='dinheiro'?'':'none';
+let clienteId=null, buscaTimer=null;
+$('cliTelefone').oninput=()=>{
+  clearTimeout(buscaTimer);
+  buscaTimer=setTimeout(async()=>{
+    const tel=$('cliTelefone').value.replace(/\D/g,'');
+    if(tel.length<8){$('clienteAchado').textContent='';clienteId=null;return;}
+    const lista=await api('/api/clientes?busca='+encodeURIComponent(tel));
+    if(lista.length){const c=lista[0];clienteId=c.id;
+      $('cliNome').value=c.nome;$('cliEndereco').value=c.endereco;$('cliBairro').value=c.bairro;$('cliReferencia').value=c.referencia;
+      $('clienteAchado').textContent='✔ Cliente encontrado: '+c.nome;
+    }else{$('clienteAchado').textContent='Cliente novo (será salvo ao fechar o pedido).';clienteId=null;}
+  },400);
+};
+async function salvarPedido(){
+  if(!carrinho.length)return alert('Adicione pelo menos um item ao pedido.');
+  const btn=$('btnSalvarPedido'); if(btn.disabled)return;
+  const dados={tipo:tipoAtual,itens:carrinho.map(({descricao,preco_unit,...resto})=>resto),
+    taxa_entrega:+$('taxaEntrega').value||0,desconto:+$('desconto').value||0,
+    pagamento:$('pagamento').value,troco_para:+$('trocoPara').value||0,obs:$('obsPedido').value.trim(),
+    mesa:$('numMesa').value.trim(),salvar_cliente:true,cliente_id:clienteId,
+    cliente_nome:tipoAtual==='delivery'?$('cliNome').value.trim():$('nomeBalcao').value.trim(),
+    telefone:$('cliTelefone').value.trim(),endereco:$('cliEndereco').value.trim(),
+    bairro:$('cliBairro').value.trim(),referencia:$('cliReferencia').value.trim()};
+  if(tipoAtual==='delivery'&&!dados.endereco)return alert('Informe o endereço de entrega.');
+  if(tipoAtual==='mesa'&&!dados.mesa)return alert('Informe o número da mesa.');
+  if(dados.desconto<0||dados.taxa_entrega<0)return alert('Taxa e desconto não podem ser negativos.');
+  const subtotal=carrinho.reduce((s,it)=>s+it.preco_unit*it.qtd,0);
+  if(dados.desconto>subtotal+(tipoAtual==='delivery'?dados.taxa_entrega:0))
+    return alert('O desconto não pode ser maior que o valor do pedido.');
+  btn.disabled=true;
+  try{
+    const p=await api('/api/pedidos',{method:'POST',body:JSON.stringify(dados)});
+    carrinho=[];renderCarrinho();
+    ['cliNome','cliTelefone','cliEndereco','cliBairro','cliReferencia','obsPedido','nomeBalcao','numMesa'].forEach(id=>$(id).value='');
+    $('desconto').value=0;$('trocoPara').value=0;$('clienteAchado').textContent='';clienteId=null;
+    if(confirm(`Pedido nº ${p.numero} salvo! Total ${moeda(p.total)}.\n\nImprimir comanda da cozinha e recibo agora?`))
+      imprimirPedido(p,true);
+    document.querySelector('[data-aba="pedidos"]').click();
+  }catch(e){alert(e.message)}finally{btn.disabled=false}
+}
+
+/* ---------- Pedidos ---------- */
+async function carregarPedidos(){
+  const dia=$('filtroDia').value||hoje(), st=$('filtroStatus').value;
+  const lista=await api(`/api/pedidos?data=${dia}${st?'&status='+st:''}`);
+  $('listaPedidos').innerHTML=lista.length?lista.map(p=>`
+   <div class="pedido ${p.status}">
+    <div class="topo"><b>Pedido nº ${p.numero}</b><span class="tag">${TIPO_NOME[p.tipo]}${p.tipo==='mesa'?' '+esc(p.mesa):''}</span>
+      <span class="tag">${STATUS_NOME[p.status]}</span><span>${p.criado_em.slice(11,16)}</span></div>
+    <div style="font-size:14px;margin-top:6px">
+      ${p.cliente_nome?`<b>${esc(p.cliente_nome)}</b> `:''}${esc(p.telefone||'')}
+      ${p.tipo==='delivery'?`<br>📍 ${esc(p.endereco)} - ${esc(p.bairro)}${p.referencia?' ('+esc(p.referencia)+')':''}`:''}
+    </div>
+    <ul>${p.itens.map(i=>`<li>${i.qtd}x ${esc(i.descricao)}${i.obs?' — <i>'+esc(i.obs)+'</i>':''} (${moeda(i.preco_unit*i.qtd)})</li>`).join('')}</ul>
+    ${p.obs?`<div style="font-size:14px">Obs.: ${esc(p.obs)}</div>`:''}
+    <div style="font-size:14px">Pagamento: <b>${PAG_NOME[p.pagamento]}</b>
+      ${p.taxa_entrega?` · Taxa: ${moeda(p.taxa_entrega)}`:''}${p.desconto?` · Desconto: ${moeda(p.desconto)}`:''}
+      ${p.troco_para>p.total?` · Troco para ${moeda(p.troco_para)} (devolver ${moeda(p.troco_para-p.total)})`:''}
+      · <b>Total: ${moeda(p.total)}</b></div>
+    <div class="acoes">
+      ${proximoStatus(p)}
+      <button class="btn sec peq" onclick="imprimirPorId(${p.id},'cozinha')">🖨 Comanda cozinha</button>
+      <button class="btn sec peq" onclick="imprimirPorId(${p.id},'recibo')">🖨 Recibo</button>
+      ${p.status!=='cancelado'&&p.status!=='entregue'?`<button class="btn sec peq" onclick="mudarStatus(${p.id},'cancelado')">Cancelar</button>`:''}
+    </div>
+   </div>`).join('')
+   :'<div class="card">Nenhum pedido neste dia/filtro.</div>';
+}
+function proximoStatus(p){
+  const fluxo={recebido:['preparando','▶ Começar a preparar'],
+    preparando:p.tipo==='delivery'?['saiu_entrega','🛵 Saiu para entrega']:['entregue','✔ Entregar'],
+    saiu_entrega:['entregue','✔ Marcar entregue']};
+  const n=fluxo[p.status];
+  return n?`<button class="btn verde peq" onclick="mudarStatus(${p.id},'${n[0]}')">${n[1]}</button>`:'';
+}
+async function mudarStatus(id,status){
+  if(status==='cancelado'&&!confirm('Cancelar este pedido?'))return;
+  await api(`/api/pedidos/${id}/status`,{method:'PATCH',body:JSON.stringify({status})});
+  carregarPedidos();
+}
+$('filtroDia').onchange=carregarPedidos; $('filtroStatus').onchange=carregarPedidos;
+
+/* ---------- Impressão 80mm ---------- */
+async function imprimirPorId(id,tipo){
+  const p=await api('/api/pedidos/'+id);
+  imprimirPedido(p,false,tipo);
+}
+function imprimirPedido(p,ambos,tipo){
+  const loja=DADOS.config.nome_loja||'Pizzaria';
+  const itens=p.itens.map(i=>`<div class="l"><span>${i.qtd}x ${esc(i.descricao)}</span><span>${moeda(i.preco_unit*i.qtd)}</span></div>${i.obs?`<div class="obs">** ${esc(i.obs)}</div>`:''}`).join('');
+  const itensCozinha=p.itens.map(i=>`<div class="item-c">${i.qtd}x ${esc(i.descricao)}</div>${i.obs?`<div class="obs">** ${esc(i.obs)}</div>`:''}`).join('');
+  const cab=`<div class="centro"><b class="grande">${esc(loja)}</b><br>${esc(DADOS.config.endereco_loja||'')}<br>${esc(DADOS.config.telefone_loja||'')}</div><hr>
+    <div class="l"><b>PEDIDO Nº ${p.numero}</b><span>${p.criado_em}</span></div>
+    <div>${TIPO_NOME[p.tipo].replace(/^\S+ /,'')}${p.tipo==='mesa'?' - Mesa '+esc(p.mesa):''}</div>
+    ${p.cliente_nome?`<div>Cliente: ${esc(p.cliente_nome)} ${esc(p.telefone||'')}</div>`:''}
+    ${p.tipo==='delivery'?`<div>Endereço: ${esc(p.endereco)} - ${esc(p.bairro)}</div>${p.referencia?`<div>Ref.: ${esc(p.referencia)}</div>`:''}`:''}<hr>`;
+  const comanda=`<h2 class="centro">COMANDA DA COZINHA</h2>${cab}${itensCozinha}
+    ${p.obs?`<hr><div class="obs">OBS: ${esc(p.obs)}</div>`:''}`;
+  const recibo=`${cab}${itens}<hr>
+    <div class="l"><span>Subtotal</span><span>${moeda(p.subtotal)}</span></div>
+    ${p.taxa_entrega?`<div class="l"><span>Taxa de entrega</span><span>${moeda(p.taxa_entrega)}</span></div>`:''}
+    ${p.desconto?`<div class="l"><span>Desconto</span><span>-${moeda(p.desconto)}</span></div>`:''}
+    <div class="l grande"><b>TOTAL</b><b>${moeda(p.total)}</b></div>
+    <div>Pagamento: ${PAG_NOME[p.pagamento]}</div>
+    ${p.troco_para>p.total?`<div>Troco para ${moeda(p.troco_para)} - devolver ${moeda(p.troco_para-p.total)}</div>`:''}
+    ${p.obs?`<div>Obs.: ${esc(p.obs)}</div>`:''}
+    <hr><div class="centro">Obrigado pela preferência!</div>`;
+  const conteudo=ambos?comanda+'<div class="quebra"></div>'+recibo:(tipo==='cozinha'?comanda:recibo);
+  const w=window.open('','_blank','width=420,height=640');
+  if(!w)return alert('O navegador bloqueou a janela de impressão. Libere pop-ups para este endereço e tente de novo.');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pedido ${p.numero}</title>
+  <style>@page{size:80mm auto;margin:4mm}body{font-family:'Courier New',monospace;font-size:13px;width:72mm;margin:0 auto;color:#000}
+  .centro{text-align:center}.grande{font-size:17px}.l{display:flex;justify-content:space-between;gap:8px}
+  .item-c{font-size:16px;font-weight:bold;margin:6px 0}.obs{font-weight:bold}
+  hr{border:0;border-top:1px dashed #000;margin:8px 0}.quebra{page-break-after:always}</style></head>
+  <body>${conteudo}<script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ---------- Cardápio (cadastro) ---------- */
+function renderCardapio(){
+  const busca=semAcento($('buscaCardapio').value||'');
+  let html='';
+  for(const c of DADOS.categorias){
+    const itens=DADOS.produtos.filter(p=>p.categoria_id===c.id&&semAcento(p.nome).includes(busca));
+    if(!itens.length)continue;
+    html+=`<h3>${esc(c.nome)}</h3><table><tr><th>Item</th><th class="num">Preço</th><th>Ativo</th><th></th></tr>`+
+      itens.map(p=>`<tr style="${p.ativo?'':'opacity:.45'}"><td><b>${esc(p.nome)}</b><br><small style="color:var(--cinza)">${esc(p.descricao||'')}</small></td>
+      <td class="num">${p.tipo==='pizza'?DADOS.tamanhos.map(t=>p.precos[t.id]!=null?`${t.sigla} ${moeda(p.precos[t.id])}`:'').filter(Boolean).join('<br>'):moeda(p.preco)}</td>
+      <td>${p.ativo?'Sim':'Não'}</td>
+      <td><button class="btn sec peq" onclick="abrirProduto(${p.id})">Editar</button>
+      ${p.ativo?`<button class="btn sec peq" onclick="desativarProduto(${p.id})">Desativar</button>`:''}</td></tr>`).join('')+'</table>';
+  }
+  $('tabelaCardapio').innerHTML=html||'<p>Nenhum item.</p>';
+  $('tabelaBordas').innerHTML='<table><tr><th>Borda</th><th class="num">Preço</th><th></th></tr>'+
+    DADOS.bordas.map(b=>`<tr><td>${esc(b.nome)}</td><td class="num">${moeda(b.preco)}</td>
+    <td><button class="btn sec peq" onclick="editarBorda(${b.id})">Editar</button></td></tr>`).join('')+'</table>';
+}
+$('buscaCardapio').oninput=renderCardapio;
+function abrirProduto(id){
+  const p=id?DADOS.produtos.find(x=>x.id===id):null;
+  $('produtoTitulo').textContent=p?'Editar item':'Novo item';
+  $('prodId').value=p?p.id:''; $('prodNome').value=p?p.nome:'';
+  $('prodDesc').value=p?p.descricao||'':'';
+  $('prodCategoria').innerHTML=DADOS.categorias.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  if(p)$('prodCategoria').value=p.categoria_id;
+  $('prodTipo').value=p?p.tipo:'item';
+  $('prodPreco').value=p&&p.preco!=null?p.preco:'';
+  $('prodAtivo').checked=p?!!p.ativo:true;
+  $('prodPrecosPizza').innerHTML=DADOS.tamanhos.map(t=>
+    `<label>Preço ${t.nome} R$ (deixe vazio se não vender)</label>
+     <input id="prodPreco_${t.id}" type="number" step="0.01" min="0" value="${p&&p.precos[t.id]!=null?p.precos[t.id]:''}">`).join('');
+  alternarTipoProduto(); abrirModal('modalProduto');
+}
+function alternarTipoProduto(){
+  const pizza=$('prodTipo').value==='pizza';
+  $('prodPrecoUnico').style.display=pizza?'none':'';
+  $('prodPrecosPizza').style.display=pizza?'':'none';
+}
+async function salvarProduto(){
+  if(!$('prodNome').value.trim())return alert('Informe o nome do item.');
+  const id=$('prodId').value, tipo=$('prodTipo').value;
+  if(tipo==='item'&&($('prodPreco').value===''||+$('prodPreco').value<0))
+    return alert('Informe o preço do item.');
+  if(tipo==='pizza'&&!DADOS.tamanhos.some(t=>$('prodPreco_'+t.id).value!==''))
+    return alert('Informe o preço da pizza em pelo menos um tamanho.');
+  const dados={categoria_id:+$('prodCategoria').value,nome:$('prodNome').value.trim(),
+    descricao:$('prodDesc').value.trim(),tipo,ativo:$('prodAtivo').checked,
+    preco:tipo==='item'?+$('prodPreco').value:null,precos:{}};
+  if(tipo==='pizza')for(const t of DADOS.tamanhos){
+    const v=$('prodPreco_'+t.id).value; if(v!=='')dados.precos[t.id]=+v;
+  }
+  try{
+    await api(id?'/api/produtos/'+id:'/api/produtos',{method:id?'PUT':'POST',body:JSON.stringify(dados)});
+    fecharModal('modalProduto'); await carregarTudo();
+  }catch(e){alert(e.message)}
+}
+async function desativarProduto(id){
+  if(!confirm('Desativar este item do cardápio?'))return;
+  await api('/api/produtos/'+id,{method:'DELETE'}); await carregarTudo();
+}
+async function novaCategoria(){
+  const nome=prompt('Nome da nova categoria:'); if(!nome)return;
+  await api('/api/categorias',{method:'POST',body:JSON.stringify({nome})}); await carregarTudo();
+}
+async function novaBorda(){
+  const nome=prompt('Nome da borda:'); if(!nome)return;
+  const preco=prompt('Preço da borda R$:'); if(preco===null)return;
+  const v=+preco.replace(',','.');
+  if(isNaN(v)||v<0)return alert('Preço inválido.');
+  await api('/api/bordas',{method:'POST',body:JSON.stringify({nome,preco:v})});
+  await carregarTudo();
+}
+async function editarBorda(id){
+  const b=DADOS.bordas.find(x=>x.id===id);
+  const preco=prompt(`Novo preço da borda ${b.nome} R$ (0 para desativar):`,b.preco);
+  if(preco===null)return;
+  const v=+preco.replace(',','.');
+  if(isNaN(v)||v<0)return alert('Preço inválido.');
+  await api('/api/bordas/'+id,{method:'PUT',body:JSON.stringify({nome:b.nome,preco:v,ativa:v>0})});
+  await carregarTudo();
+}
+
+/* ---------- Caixa e relatórios ---------- */
+function tabelaPagamentos(lista){
+  if(!lista.length)return '<p>Sem vendas.</p>';
+  return '<table><tr><th>Forma de pagamento</th><th class="num">Pedidos</th><th class="num">Valor</th></tr>'+
+    lista.map(x=>`<tr><td>${PAG_NOME[x.pagamento]||x.pagamento}</td><td class="num">${x.qtd}</td><td class="num">${moeda(x.total)}</td></tr>`).join('')+'</table>';
+}
+async function carregarCaixa(){
+  const dia=$('caixaDia').value||hoje();
+  const r=await api('/api/caixa/resumo?data='+dia);
+  $('resumoCaixa').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><small>Pedidos (sem cancelados)</small><b>${r.qtd_pedidos}</b></div>
+      <div class="kpi"><small>Total vendido</small><b>${moeda(r.total)}</b></div>
+      <div class="kpi"><small>Taxas de entrega</small><b>${moeda(r.taxas_entrega)}</b></div>
+      <div class="kpi"><small>Troco a devolver</small><b>${moeda(r.troco_a_devolver)}</b></div>
+    </div>${tabelaPagamentos(r.por_pagamento)}
+    <h3>Pedidos por status</h3><p>${r.por_status.map(s=>`${STATUS_NOME[s.status]}: <b>${s.qtd}</b>`).join(' · ')||'Nenhum'}</p>`;
+}
+async function fecharCaixa(){
+  const dia=$('caixaDia').value||hoje();
+  if(!confirm(`Fechar o caixa de ${dia}? O resumo fica registrado.`))return;
+  const r=await api('/api/caixa/fechar',{method:'POST',body:JSON.stringify({data:dia})});
+  alert(`Caixa fechado: ${r.qtd_pedidos} pedidos, total ${moeda(r.total)}.`);
+  carregarCaixa();
+}
+async function carregarRelatorio(){
+  const ini=$('relInicio').value||hoje(), fim=$('relFim').value||hoje();
+  const r=await api(`/api/relatorios?inicio=${ini}&fim=${fim}`);
+  $('resultadoRelatorio').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><small>Pedidos</small><b>${r.qtd_pedidos}</b></div>
+      <div class="kpi"><small>Total vendido</small><b>${moeda(r.total)}</b></div>
+      <div class="kpi"><small>Ticket médio</small><b>${moeda(r.ticket_medio)}</b></div>
+      <div class="kpi"><small>Taxas de entrega</small><b>${moeda(r.taxas_entrega)}</b></div>
+    </div>
+    <h3>Vendas por dia</h3>
+    <table><tr><th>Dia</th><th class="num">Pedidos</th><th class="num">Valor</th></tr>
+    ${r.por_dia.map(d=>`<tr><td>${d.dia}</td><td class="num">${d.qtd}</td><td class="num">${moeda(d.total)}</td></tr>`).join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>'}</table>
+    <h3>Por forma de pagamento</h3>${tabelaPagamentos(r.por_pagamento)}
+    <h3>Por tipo de pedido</h3>
+    <table><tr><th>Tipo</th><th class="num">Pedidos</th><th class="num">Valor</th></tr>
+    ${r.por_tipo.map(t=>`<tr><td>${TIPO_NOME[t.tipo]}</td><td class="num">${t.qtd}</td><td class="num">${moeda(t.total)}</td></tr>`).join('')}</table>
+    <h3>Itens mais vendidos</h3>
+    <table><tr><th>Item</th><th class="num">Qtd</th><th class="num">Valor</th></tr>
+    ${r.mais_vendidos.map(i=>`<tr><td>${esc(i.descricao)}</td><td class="num">${i.qtd}</td><td class="num">${moeda(i.valor)}</td></tr>`).join('')||'<tr><td colspan="3">Sem itens.</td></tr>'}</table>`;
+}
+
+/* ---------- Config / backup ---------- */
+async function salvarConfig(){
+  await api('/api/config',{method:'PUT',body:JSON.stringify({
+    nome_loja:$('cfgNome').value.trim(),telefone_loja:$('cfgTelefone').value.trim(),
+    endereco_loja:$('cfgEndereco').value.trim(),taxa_entrega_padrao:$('cfgTaxa').value,
+    regra_metade:$('cfgMetade').value})});
+  await carregarTudo(); alert('Configurações salvas.');
+}
+async function backupServidor(){
+  const r=await api('/api/backup/criar',{method:'POST',body:'{}'});
+  $('msgBackup').textContent='✔ Backup salvo em '+r.arquivo;
+}
+
+/* ---------- início ---------- */
+$('filtroDia').value=hoje(); $('caixaDia').value=hoje();
+$('relInicio').value=hoje().slice(0,8)+'01'; $('relFim').value=hoje();
+carregarTudo().then(carregarPedidos).catch(e=>alert(e.message));
+setInterval(()=>{if($('aba-pedidos').classList.contains('ativa'))carregarPedidos();},30000);
+</script>
+</body>
+</html>

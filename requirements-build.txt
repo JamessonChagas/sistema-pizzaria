@@ -1,0 +1,4 @@
+# Dependências só para GERAR o executável no Windows (gerar-executavel.bat).
+# O sistema em si não precisa de nada além do Python, e o .exe gerado
+# não precisa nem do Python instalado no computador do cliente.
+pyinstaller>=6.0
